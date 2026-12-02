@@ -80,6 +80,9 @@ begin
       where c.table_schema = 'public' and c.column_name = 'business_id'
         and c.table_name not in ('activity_log', 'business_counters', 'stock_movements', 'sale_items', 'sale_tax_lines',
                                  'subscriptions', 'subscription_events', 'referral_codes', 'tool_record_lines', 'sale_drafts',
-                                 'product_categories', 'customers_with_stats', 'products_with_stock')
+                                 'product_categories', 'customers_with_stats', 'products_with_stock',
+                                 -- 0014: personal notification choices are not business records, and
+                                 -- email_log is itself the record of what was sent.
+                                 'notification_preferences', 'email_log')
         and not exists (select 1 from pg_trigger g where g.tgrelid = format('public.%I', c.table_name)::regclass and g.tgname = 'trg_log_activity')), 0::bigint);
 end $$;

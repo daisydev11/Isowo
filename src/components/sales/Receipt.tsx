@@ -1,9 +1,11 @@
-import { Download, Printer } from 'lucide-react'
+import { Download, Mail, Printer } from 'lucide-react'
 import { forwardRef, useRef, type ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useAppMutation } from '@/hooks/useAppMutation'
 import { useSession } from '@/hooks/useAuth'
 import { useStoreSettings } from '@/hooks/queries'
+import { capabilities, emailReceipt } from '@/services'
 import { PAYMENT_METHOD_LABELS, type Sale } from '@/types'
 import { cn } from '@/utils/cn'
 import { formatDate, formatMoney, formatTime } from '@/utils/format'
@@ -112,11 +114,17 @@ Receipt.displayName = 'Receipt'
 export function ReceiptWithActions({ sale, extra, className }: { sale: Sale; extra?: ReactNode; className?: string }) {
   const node = useRef<HTMLDivElement>(null)
   const party = useReceiptParty()
+  const email = useAppMutation(emailReceipt, {
+    success: (result) => (result.sent ? { title: 'Receipt emailed', detail: `${sale.receiptNo} is on its way to ${sale.customerName}.` } : { title: 'Receipt not sent', detail: 'It could not be sent just now. Try again in a minute.' }),
+    errorTitle: 'Receipt not emailed',
+  })
   return (
     <div className={className}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Button variant="outline" onClick={() => node.current && printReceiptNode(node.current)}><Printer /> Print</Button>
         <Button variant="outline" onClick={() => downloadReceipt(sale, party)}><Download /> Download</Button>
+        {/* Sent by the server to the address saved on the customer, so it shows only when online. */}
+        {capabilities.email && <Button variant="outline" loading={email.isPending} onClick={() => email.mutate(sale.id)}><Mail /> Email</Button>}
         {extra}
       </div>
       <Receipt ref={node} sale={sale} />

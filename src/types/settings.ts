@@ -107,3 +107,16 @@ export interface Settings {
   sampleDataLoadedAt: ISODate | null
   updatedAt: ISODate
 }
+
+/** What Isowo tells one person about. Each person sets their own, per business. */
+export interface NotificationPreferences {
+  lowStock: boolean
+  dailySummary: boolean
+  creditDue: boolean
+  staffActivity: boolean
+  productNews: boolean
+}
+
+export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  lowStock: true, dailySummary: true, creditDue: true, staffActivity: false, productNews: false,
+}

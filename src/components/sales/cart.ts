@@ -1,4 +1,4 @@
-import type { CartLineInput, Discount, ID, PaymentStatus, Product, ProductVariant, Promotion } from '@/types'
+import type { CartLineInput, ID, PaymentStatus, Product, ProductVariant, Promotion } from '@/types'
 import { variantPrice } from '@/utils/stock'
 
 /** One line in the cart. Names and prices are looked up from the catalogue when shown. */
@@ -8,15 +8,8 @@ export interface CartLine {
   quantity: number
 }
 
-export interface SaleDraft {
-  id: string
-  name: string
-  lines: CartLine[]
-  discount: Discount | null
-  /** Total when the draft was saved, for the list only. */
-  total: number
-  savedAt: string
-}
+/** A cart parked for later. Defined with the other sale types so the services can store it. */
+export type { SaleDraft } from '@/types'
 
 /** A cart line joined to its catalogue record. */
 export interface ResolvedLine extends CartLine {

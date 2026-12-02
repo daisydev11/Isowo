@@ -75,6 +75,24 @@ echo "PASS: every migration and seed.sql apply cleanly on a fresh database" | te
 echo "PASS: every migration and seed.sql can be applied a second time" | tee -a "$OUT/results.txt"
 apply "helpers" "$HERE/01_test_helpers.sql" || exit 2
 
+# The one-file copy for the SQL editor must match the migration files, and
+# must itself build a database from nothing.
+if "$ROOT/build_all_migrations.sh" --stdout | cmp -s - "$ROOT/all_migrations.sql"; then
+  echo "PASS: all_migrations.sql matches the migration files" | tee -a "$OUT/results.txt"
+else
+  echo "FAIL: all_migrations.sql is out of date (run supabase/build_all_migrations.sh)" | tee -a "$OUT/results.txt"
+fi
+psql_ -d postgres -c "create database ${DB}_onefile" || exit 2
+if psql_ -d "${DB}_onefile" -f "$HERE/00_supabase_stubs.sql" >"$OUT/apply.log" 2>&1 \
+   && psql_ -d "${DB}_onefile" -f "$ROOT/all_migrations.sql" >>"$OUT/apply.log" 2>&1 \
+   && [ "$(psql_ -At -d "${DB}_onefile" -c "select count(*) from pg_tables where schemaname = 'public'")" = \
+        "$(psql_ -At -d "$DB" -c "select count(*) from pg_tables where schemaname = 'public'")" ]; then
+  echo "PASS: all_migrations.sql builds the same tables on an empty database" | tee -a "$OUT/results.txt"
+else
+  echo "FAIL: all_migrations.sql does not apply cleanly on an empty database" | tee -a "$OUT/results.txt"; sed 's/^/    /' "$OUT/apply.log" | tail -5
+fi
+psql_ -d postgres -c "drop database ${DB}_onefile" || true
+
 # ------------------------------------------------------------------ tests
 run_sql() {
   echo "== $(basename "$1")"

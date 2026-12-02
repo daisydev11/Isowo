@@ -1,0 +1,15 @@
+Your login code
+
+Type this code in Isowo to log in:
+
+    {{ .Token }}
+
+Or log in by opening:
+{{ .ConfirmationURL }}
+
+The code and the link work for 60 minutes, once.
+
+If you did not try to log in, ignore this email. Nobody can get in without the code.
+
+-- 
+Isowo · {{ .SiteURL }}

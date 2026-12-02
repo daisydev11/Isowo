@@ -4,7 +4,7 @@ import { digestPassword, newSalt } from '@/utils/hash'
 import { newId } from '@/utils/id'
 import { appendActivity } from './activity.service'
 import { nowIso, readDb, respond, ServiceError, writeDb, type Database } from './db'
-import { DEFAULT_EXPENSE_CATEGORIES, defaultSettings, TRIAL_DAYS } from './defaults'
+import { DEFAULT_EXPENSE_CATEGORIES, defaultSettings, TRIAL_DAYS } from '../defaults'
 import { clearSession, getSession, setSession } from './session'
 
 export interface SignUpInput {
@@ -142,11 +142,6 @@ export async function logout(): Promise<void> {
   writeDb((db) => appendActivity(db, { action: 'LOGOUT', resourceType: 'Session', summary: 'Logged out' }))
   clearSession()
   return respond(undefined, 80)
-}
-
-/** Always resolves the same way, whether or not the account exists. */
-export async function requestPasswordReset(_identifier: LoginIdentifier): Promise<void> {
-  return respond(undefined, 600)
 }
 
 export async function switchStore(storeId: ID): Promise<SessionContext> {

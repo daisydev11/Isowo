@@ -1,23 +1,16 @@
+/** The wording of the "Get started" checklist and the "Unlock more" panel. Both modes share it; only the facts differ. */
 import type { ChecklistProgress, ChecklistStep, UnlockGroup, UnlockState } from '@/types'
-import { appendActivity } from './activity.service'
-import { nowIso, readDb, respond, writeDb, type Database } from './db'
-import { requireSession } from './session'
 
-function facts(db: Database) {
-  const { businessId } = requireSession()
-  return {
-    business: db.businesses.find((b) => b.id === businessId),
-    hasSale: db.sales.some((s) => s.businessId === businessId),
-    hasCustomer: db.customers.some((c) => c.businessId === businessId && !c.isWalkIn),
-    hasStaff: db.staff.filter((s) => s.businessId === businessId).length > 1,
-    hasPartner: db.partners.some((p) => p.businessId === businessId),
-    hasSecondStore: db.stores.filter((s) => s.businessId === businessId && !s.archived).length > 1,
-  }
+export interface OnboardingFacts {
+  hasSale: boolean
+  hasCustomer: boolean
+  hasStaff: boolean
+  hasPartner: boolean
+  hasSecondStore: boolean
+  showAll: boolean
 }
 
-/** The dashboard "Get started" card. Steps tick themselves off from real data. */
-export async function getChecklistProgress(): Promise<ChecklistProgress> {
-  const f = facts(readDb())
+export function buildChecklist(f: OnboardingFacts): ChecklistProgress {
   const steps: ChecklistStep[] = [
     { id: 'account', title: 'Create your account', description: 'Your business and first store are ready.', unlocksHint: '', href: '/app/dashboard', done: true },
     { id: 'first-sale', title: 'Record your first sale', description: 'Sales feed your dashboard, your profit figure and every report.', unlocksHint: 'Unlocks Profit & Loss, Payment Accounts and 3 more', href: '/app/new-sale', done: f.hasSale },
@@ -25,13 +18,11 @@ export async function getChecklistProgress(): Promise<ChecklistProgress> {
     { id: 'staff', title: 'Add a staff member', description: 'Give each person their own login so every sale carries a name.', unlocksHint: 'Unlocks Payroll, Leaderboard and Staff Performance', href: '/app/staff', done: f.hasStaff },
   ]
   const done = steps.filter((s) => s.done).length
-  return respond({ steps, done, total: steps.length, current: steps.find((s) => !s.done) ?? null })
+  return { steps, done, total: steps.length, current: steps.find((s) => !s.done) ?? null }
 }
 
-/** The "Unlock more" panel and the extra sidebar tools. */
-export async function getUnlockState(): Promise<UnlockState> {
-  const f = facts(readDb())
-  const showAll = Boolean(f.business?.showAllTools)
+export function buildUnlockState(f: OnboardingFacts): UnlockState {
+  const showAll = f.showAll
   const groups: UnlockGroup[] = [
     {
       id: 'suppliers', unlocked: f.hasPartner, href: '/app/partners', actionLabel: 'Add a supplier or track an incoming delivery',
@@ -60,23 +51,10 @@ export async function getUnlockState(): Promise<UnlockState> {
     },
   ]
   const visible = groups.map((g) => ({ ...g, unlocked: g.unlocked || showAll }))
-  return respond({
+  return {
     groups: visible,
     lockedCount: visible.filter((g) => !g.unlocked).reduce((sum, g) => sum + g.tools.length, 0),
     unlockedTools: visible.filter((g) => g.unlocked).flatMap((g) => g.tools),
     showAll,
-  })
-}
-
-/** "Show every tool now": puts all twelve tools in the menu straight away. */
-export async function showEveryTool(): Promise<void> {
-  const { businessId } = requireSession()
-  writeDb((db) => {
-    const business = db.businesses.find((b) => b.id === businessId)
-    if (!business) return
-    business.showAllTools = true
-    business.updatedAt = nowIso()
-    appendActivity(db, { action: 'UPDATE', resourceType: 'Settings', resourceId: businessId, summary: 'Turned on every tool' })
-  })
-  return respond(undefined)
+  }
 }

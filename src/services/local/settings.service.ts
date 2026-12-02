@@ -1,8 +1,10 @@
-import type { CapitalAsset, ID, Settings, StoreSettings } from '@/types'
+import type { CapitalAsset, ID, NotificationPreferences, Settings, StoreSettings } from '@/types'
+import { DEFAULT_NOTIFICATION_PREFERENCES } from '@/types'
 import { newId } from '@/utils/id'
+import { readJson, writeJson } from '@/utils/storage'
 import { appendActivity } from './activity.service'
 import { nowIso, respond, ServiceError, writeDb, type Database } from './db'
-import { defaultSettings, defaultStoreSettings } from './defaults'
+import { defaultSettings, defaultStoreSettings } from '../defaults'
 import { requireSession } from './session'
 
 /** Returns the settings record, creating defaults if an older record is missing. */
@@ -91,4 +93,18 @@ export async function removeCapitalAsset(id: ID): Promise<void> {
     appendActivity(db, { action: 'DELETE', resourceType: 'Settings', resourceId: id, summary: `Removed ${entry.kind} ${entry.name}` })
   })
   return respond(undefined)
+}
+
+// ------------------------------------------------- notification preferences
+const prefsKey = () => `isowo.notifications.${requireSession().userId}`
+
+/** The signed-in person's own choices. Kept on this device in this mode. */
+export async function getNotificationPreferences(): Promise<NotificationPreferences> {
+  return respond({ ...DEFAULT_NOTIFICATION_PREFERENCES, ...readJson<Partial<NotificationPreferences>>(prefsKey(), {}) }, 0)
+}
+
+export async function updateNotificationPreferences(patch: Partial<NotificationPreferences>): Promise<NotificationPreferences> {
+  const next = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...readJson<Partial<NotificationPreferences>>(prefsKey(), {}), ...patch }
+  writeJson(prefsKey(), next)
+  return respond(next, 0)
 }

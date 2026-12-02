@@ -1,0 +1,138 @@
+# Supabase CLI settings for Isowo.
+#
+# Used by `supabase start` (local stack) and `supabase config push` (copies the
+# [auth] section to a linked hosted project). The hosted dashboard has the same
+# settings under Authentication; the root README lists them one by one.
+# Reference: https://supabase.com/docs/guides/local-development/cli/config
+
+project_id = "isowo"
+
+[api]
+enabled = true
+port = 54321
+# Only "public" is reachable through the API. Never add "app".
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+# Must match the hosted project. Run `show server_version;` there to check.
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+# Local mail catcher: every email the local stack sends lands at http://127.0.0.1:54324
+[local_smtp]
+enabled = true
+port = 54324
+smtp_port = 54325
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"
+
+[auth]
+enabled = true
+# The address of the app. Emailed links are built from it.
+site_url = "https://isowo-theta.vercel.app"
+# Pages an emailed link may open: the live app, then the local development addresses.
+additional_redirect_urls = [
+  "https://isowo-theta.vercel.app/auth/login",
+  "https://isowo-theta.vercel.app/auth/reset-password",
+  "http://localhost:5173/auth/login",
+  "http://localhost:5173/auth/reset-password",
+  "http://127.0.0.1:5173/auth/login",
+  "http://127.0.0.1:5173/auth/reset-password",
+]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+# The same rules as src/utils/password.ts.
+minimum_password_length = 8
+password_requirements = "lower_upper_letters_digits_symbols"
+
+[auth.rate_limit]
+# Emails per hour. Applies once custom SMTP is on; raise it to suit your provider's plan.
+email_sent = 30
+token_refresh = 150
+sign_in_sign_ups = 30
+token_verifications = 30
+
+[auth.email]
+enabled = true
+# Required: staff join by confirming the email they were invited on.
+enable_confirmations = true
+double_confirm_changes = true
+# The app checks the current password itself before changing it.
+secure_password_change = false
+# Matches the 60-second "Resend code" wait in the app.
+max_frequency = "60s"
+# Six digits, valid for one hour. The templates say "60 minutes": change both together.
+otp_length = 6
+otp_expiry = 3600
+
+# Auth emails (verification code, password reset) go out through Resend's SMTP service.
+# Uncomment for `supabase config push`, or enter the same values in the dashboard
+# under Authentication > Email > SMTP Settings. Leave commented for local work:
+# the local stack then delivers to the mail catcher instead.
+# [auth.email.smtp]
+# enabled = true
+# host = "smtp.resend.com"
+# port = 465
+# user = "resend"
+# pass = "env(RESEND_API_KEY)"
+# Until a domain is verified in Resend this must stay onboarding@resend.dev,
+# and Resend will deliver only to the Resend account owner's own address.
+# admin_email = "onboarding@resend.dev"
+# sender_name = "Isowo"
+
+[auth.email.template.confirmation]
+subject = "{{ .Token }} is your Isowo verification code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Isowo password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.invite]
+subject = "You have been invited to Isowo"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.email_change]
+subject = "Confirm your new Isowo email address"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.magic_link]
+subject = "{{ .Token }} is your Isowo login code"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.reauthentication]
+subject = "{{ .Token }} is your Isowo confirmation code"
+content_path = "./supabase/templates/reauthentication.html"
+
+[auth.sms]
+# TODO(owner): phone (SMS) sign-in stays off until an SMS provider is chosen.
+enabled = false
+enable_confirmations = false
+
+[edge_runtime]
+enabled = true
+policy = "oneshot"
+
+# Product emails (welcome, staff invitation, payslip, receipt ...). Only signed-in people may call it.
+[functions.send-email]
+enabled = true
+verify_jwt = true

@@ -10,6 +10,7 @@ import type {
   Product, Promotion, Sale, Settings, StaffMember, Store, TaxRate, ToolRecord, User,
 } from '@/types'
 import { readJson, writeJson } from '@/utils/storage'
+import { ServiceError } from '../errors'
 
 export interface Database {
   version: 1
@@ -74,14 +75,7 @@ export function respond<T>(value: T, ms = LATENCY_MS): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(copy), ms))
 }
 
-export class ServiceError extends Error {
-  code: string
-  constructor(message: string, code = 'error') {
-    super(message)
-    this.name = 'ServiceError'
-    this.code = code
-  }
-}
+export { ServiceError }
 
 export function nowIso(): string {
   return new Date().toISOString()

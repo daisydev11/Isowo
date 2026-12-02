@@ -119,3 +119,8 @@ export async function deleteStaff(id: ID): Promise<void> {
   })
   return respond(undefined)
 }
+
+/** Invitations are emailed by the server, which this mode does not have. Nothing to do. */
+export async function resendStaffInvite(_id: ID): Promise<void> {
+  return respond(undefined, 0)
+}

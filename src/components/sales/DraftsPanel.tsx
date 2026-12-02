@@ -34,7 +34,7 @@ export function DraftsPanel({ open, onOpenChange, drafts, canSave, onSave, onRes
         </div>
 
         {drafts.length === 0 ? (
-          <EmptyState icon={FileClock} size="compact" title="No drafts saved" description="Carts you save for later are kept on this device and listed here." />
+          <EmptyState icon={FileClock} size="compact" title="No drafts saved" description="Carts you save for later are listed here." />
         ) : (
           <ul className="space-y-3">
             {drafts.map((draft) => {

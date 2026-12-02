@@ -75,3 +75,20 @@ export interface SessionContext {
   businesses: Business[]
   staff: import('./people').StaffMember | null
 }
+
+/** A business that has added the signed-in person as staff and is waiting for them to accept. */
+export interface StaffInvite {
+  businessId: ID
+  businessName: string
+  staffId: ID
+  role: import('./people').StaffRole
+}
+
+/** Where a signed-in person stands when they have no business to open yet. */
+export interface AccountState {
+  email: string
+  fullName: string
+  invites: StaffInvite[]
+  /** Business name typed at sign-up, when there was one. */
+  pendingBusinessName: string | null
+}

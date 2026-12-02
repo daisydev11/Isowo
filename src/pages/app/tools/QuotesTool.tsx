@@ -1,24 +1,19 @@
 import { CircleX, FileCheck2, FileText, Pencil, Send, ShoppingCart, Trash2 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { MoneyText } from '@/components/shared'
-import type { SaleDraft } from '@/components/sales/cart'
 import { useCatalogue } from '@/components/tools/catalogue'
 import { RecordToolPage } from '@/components/tools/RecordToolPage'
 import { useCustomers } from '@/hooks/queries'
 import { useAppMutation } from '@/hooks/useAppMutation'
-import { useSession } from '@/hooks/useAuth'
 import { paths } from '@/navigation/paths'
-import { setToolRecordStatus } from '@/services'
+import { saveSaleDraft, setToolRecordStatus } from '@/services'
 import type { ToolRecord } from '@/types'
 import { formatPercent, plural } from '@/utils/format'
-import { newId } from '@/utils/id'
-import { readJson, writeJson } from '@/utils/storage'
 
 const sum = (records: ToolRecord[]) => records.reduce((total, r) => total + r.total, 0)
 
 export default function QuotesTool() {
   const navigate = useNavigate()
-  const { business, store } = useSession()
   const customers = useCustomers({ archived: false })
   const { options } = useCatalogue('all')
 
@@ -28,10 +23,10 @@ export default function QuotesTool() {
     errorTitle: 'Could not convert this quote',
     onSuccess: (saved) => {
       const lines = saved.lines.flatMap((l) => (l.productId ? [{ productId: l.productId, variantId: l.variantId, quantity: l.quantity }] : []))
-      const key = `isowo.saleDrafts.${business.id}.${store.id}`
-      const draft: SaleDraft = { id: newId(), name: `${saved.number} · ${saved.partyName}`, lines, discount: null, total: saved.total, savedAt: new Date().toISOString() }
-      writeJson(key, [draft, ...readJson<SaleDraft[]>(key, [])])
-      navigate(paths.newSale, { state: { quote: { id: saved.id, number: saved.number, customerId: saved.partyId, customerName: saved.partyName, lines, draftId: draft.id } } })
+      const name = `${saved.number} · ${saved.partyName}`
+      void saveSaleDraft({ name, lines, discount: null, total: saved.total }).then((draft) =>
+        navigate(paths.newSale, { state: { quote: { id: saved.id, number: saved.number, customerId: saved.partyId, customerName: saved.partyName, lines, draftId: draft.id } } }),
+      )
     },
   })
 
