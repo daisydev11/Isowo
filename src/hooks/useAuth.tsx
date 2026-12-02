@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react'
-import * as authService from '@/services/auth.service'
-import type { LoginIdentifier, SignUpInput } from '@/services/auth.service'
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import * as api from '@/services'
+import type { LoginIdentifier, SignUpInput } from '@/services'
 import type { ID, SessionContext } from '@/types'
 import { queryKeys } from './queryKeys'
 
@@ -16,13 +16,15 @@ interface AuthContextValue {
   switchBusiness: (businessId: ID) => Promise<void>
   /** Re-reads the session after business or store details change. */
   refresh: () => Promise<void>
+  /** Opens the app with a session a sign-in step has just produced (code verified, invitation accepted). */
+  adopt: (context: SessionContext | null) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const client = useQueryClient()
-  const { data, isLoading } = useQuery({ queryKey: queryKeys.session, queryFn: authService.getSessionContext, staleTime: Infinity })
+  const { data, isLoading } = useQuery({ queryKey: queryKeys.session, queryFn: api.getSessionContext, staleTime: Infinity })
 
   const adopt = useCallback(
     (context: SessionContext | null) => {
@@ -33,26 +35,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [client],
   )
 
+  // The session can end without a click: a token that cannot be refreshed, or a log out in another tab.
+  useEffect(() => api.onAuthEvent((event) => { if (event === 'signed_out') adopt(null) }), [adopt])
+
   const value = useMemo<AuthContextValue>(
     () => ({
       session: data ?? null,
       isLoading,
+      adopt,
       signUp: async (input) => {
-        const context = await authService.signUp(input)
+        const context = await api.signUp(input)
         adopt(context)
         return context
       },
       login: async (identifier, password) => {
-        const context = await authService.login(identifier, password)
+        const context = await api.login(identifier, password)
         adopt(context)
         return context
       },
       logout: async () => {
-        await authService.logout()
+        await api.logout()
         adopt(null)
       },
-      switchStore: async (storeId) => adopt(await authService.switchStore(storeId)),
-      switchBusiness: async (businessId) => adopt(await authService.switchBusiness(businessId)),
+      switchStore: async (storeId) => adopt(await api.switchStore(storeId)),
+      switchBusiness: async (businessId) => adopt(await api.switchBusiness(businessId)),
       refresh: async () => {
         await client.invalidateQueries({ queryKey: queryKeys.session })
       },

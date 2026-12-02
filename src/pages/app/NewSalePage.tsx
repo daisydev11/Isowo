@@ -10,24 +10,22 @@ import { bestPromotion, lineKey, parseAmount, resolveLines, toInputLines, type C
 import { useSaleTotals } from '@/components/sales/useSaleTotals'
 import { PageHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { useProducts, usePromotions, useTaxRates } from '@/hooks/queries'
+import { useProducts, usePromotions, useSaleDrafts, useTaxRates } from '@/hooks/queries'
 import { useAppMutation } from '@/hooks/useAppMutation'
-import { useSession } from '@/hooks/useAuth'
-import { useStoredState } from '@/hooks/useStoredState'
-import { completeSale } from '@/services'
+import { completeSale, deleteSaleDraft, saveSaleDraft } from '@/services'
 import type { Discount, Product, ProductVariant, Sale } from '@/types'
 import { formatDate, formatMoney, formatTime, plural } from '@/utils/format'
-import { newId } from '@/utils/id'
 import { notify } from '@/utils/toast'
 
 const NO_DISCOUNT: DiscountDraft = { on: false, type: 'amount', value: '' }
 
 export default function NewSalePage() {
-  const { business, store } = useSession()
   const products = useProducts({ status: 'active' })
   const promotions = usePromotions({ archived: false, liveOnly: true })
   const taxRates = useTaxRates({ archived: false })
-  const [drafts, setDrafts] = useStoredState<SaleDraft[]>(`isowo.saleDrafts.${business.id}.${store.id}`, [])
+  // Drafts are saved through the service layer: on this device in the demo, on the account when online.
+  const draftList = useSaleDrafts()
+  const drafts = draftList.data ?? []
 
   const [cart, setCart] = useState<CartLine[]>([])
   const [discountDraft, setDiscountDraft] = useState<DiscountDraft>(NO_DISCOUNT)
@@ -66,28 +64,30 @@ export default function NewSalePage() {
   }
   const removeLine = (key: string) => setCart((current) => current.filter((l) => lineKey(l.productId, l.variantId) !== key))
 
+  const storeDraft = useAppMutation(saveSaleDraft, {
+    success: (draft) => ({ title: 'Draft saved', detail: `${draft.name} is waiting in Drafts with ${plural(draft.lines.reduce((sum, l) => sum + l.quantity, 0), 'item')}.` }),
+    errorTitle: 'Draft not saved',
+    onSuccess: () => resetCart(),
+  })
+  const removeDraft = useAppMutation(deleteSaleDraft, { errorTitle: 'Draft not removed' })
   const saveDraft = (name: string) => {
-    if (lines.length === 0) return
+    if (lines.length === 0 || storeDraft.isPending) return
     const now = new Date().toISOString()
-    const draft: SaleDraft = { id: newId(), name: name || `Draft · ${formatDate(now)}, ${formatTime(now)}`, lines: cart, discount, total, savedAt: now }
-    setDrafts((list) => [draft, ...list])
-    resetCart()
-    notify.success('Draft saved', `${draft.name} is waiting in Drafts with ${plural(units, 'item')}.`)
+    storeDraft.mutate({ name: name || `Draft · ${formatDate(now)}, ${formatTime(now)}`, lines: cart, discount, total })
   }
   const resumeDraft = (draft: SaleDraft) => {
     const usable = resolveLines(draft.lines, products.data ?? []).filter((l) => l.available > 0).map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: Math.min(l.quantity, l.available) }))
     setCart(usable)
     setDiscountDraft(draft.discount ? { on: true, type: draft.discount.type, value: String(draft.discount.value) } : NO_DISCOUNT)
     setPromotionChoice(undefined)
-    setDrafts((list) => list.filter((d) => d.id !== draft.id))
+    removeDraft.mutate(draft.id)
     setCompleted(null)
     setDraftsOpen(false)
     const dropped = draft.lines.length - usable.length
     notify.success('Draft resumed', dropped > 0 ? `${plural(dropped, 'item')} could not be restored because they are out of stock or gone.` : `${draft.name} is back in the cart.`)
   }
   const deleteDraft = (draft: SaleDraft) => {
-    setDrafts((list) => list.filter((d) => d.id !== draft.id))
-    notify.success('Draft deleted', `${draft.name} was removed.`)
+    removeDraft.mutate(draft.id, { onSuccess: () => notify.success('Draft deleted', `${draft.name} was removed.`) })
   }
 
   const sale = useAppMutation(completeSale, {

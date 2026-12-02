@@ -10,3 +10,6 @@ Or confirm by opening:
 The code and the link work for 60 minutes, once.
 
 If you did not ask for this change, ignore this email and change your password in Settings. Your login email stays as it is.
+
+-- 
+Isowo · {{ .SiteURL }}

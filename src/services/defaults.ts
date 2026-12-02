@@ -1,7 +1,8 @@
 import type { ID, Settings, StoreSettings } from '@/types'
-import { nowIso } from './db'
+import { nowIso } from './local/db'
 
-// TODO(owner): confirm trial length and grace period. Placeholder: 14 days plus 7.
+// The trial is 14 days (confirmed by the owner).
+// TODO(owner): decide what happens when it ends: a grace period, a lock or a move to the free plan. Placeholder: 7 days of grace.
 export const TRIAL_DAYS = 14
 export const GRACE_DAYS = 7
 

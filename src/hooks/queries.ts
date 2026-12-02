@@ -57,3 +57,7 @@ export const usePersonalSummary = () => useQuery({ queryKey: qk.dashboard.person
 
 export const useChecklist = () => useQuery({ queryKey: qk.onboarding.checklist, queryFn: api.getChecklistProgress })
 export const useUnlockState = () => useQuery({ queryKey: qk.onboarding.unlocks, queryFn: api.getUnlockState })
+
+export const useSaleDrafts = () => useQuery({ queryKey: qk.drafts, queryFn: api.listSaleDrafts })
+export const useRegisterShifts = () => useQuery({ queryKey: qk.shifts, queryFn: api.listRegisterShifts })
+export const useNotificationPreferences = () => useQuery({ queryKey: qk.notifications, queryFn: api.getNotificationPreferences })

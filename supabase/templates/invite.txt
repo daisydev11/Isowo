@@ -4,3 +4,6 @@ A business that runs on Isowo has added you to its team. Open this address to se
 {{ .ConfirmationURL }}
 
 The invitation was sent to {{ .Email }}. If you were not expecting it, ignore this email.
+
+-- 
+Isowo · {{ .SiteURL }}

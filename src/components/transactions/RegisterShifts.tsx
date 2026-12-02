@@ -5,23 +5,10 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { useAppMutation } from '@/hooks/useAppMutation'
 import { useSession } from '@/hooks/useAuth'
-import { useStoredState } from '@/hooks/useStoredState'
-import { recordActivity } from '@/services'
+import { useRegisterShifts } from '@/hooks/queries'
+import { closeRegisterShift, openRegisterShift } from '@/services'
 import type { Sale } from '@/types'
 import { formatDate, formatMoney, formatTime } from '@/utils/format'
-import { newId } from '@/utils/id'
-
-interface RegisterShift {
-  id: string
-  openedAt: string
-  openedBy: string
-  openingCash: number
-  closedAt?: string
-  closedBy?: string
-  closingCash?: number
-  expectedCash?: number
-  variance?: number
-}
 
 const isMoney = (text: string) => /^\d[\d,]*(\.\d+)?$/.test(text.trim())
 const toNumber = (text: string) => Number(text.replace(/,/g, ''))
@@ -36,10 +23,10 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return <div className="flex justify-between gap-3 text-sm"><span className="text-muted-foreground">{label}</span><span className="tabular text-right font-medium">{children}</span></div>
 }
 
-/** Open a cash register shift with a float, then close it by counting the drawer. Kept on this device. */
+/** Open a cash register shift with a float, then close it by counting the drawer. */
 export function RegisterShifts({ open, onOpenChange, sales }: { open: boolean; onOpenChange: (open: boolean) => void; sales: Sale[] }) {
-  const { business, store, user } = useSession()
-  const [shifts, setShifts] = useStoredState<RegisterShift[]>(`isowo.registerShifts.${business.id}.${store.id}`, [])
+  const { store } = useSession()
+  const shifts = useRegisterShifts().data ?? []
   const [cash, setCash] = useState('')
   const [error, setError] = useState<string | null>(null)
   const field = useRef<HTMLInputElement>(null)
@@ -54,12 +41,16 @@ export function RegisterShifts({ open, onOpenChange, sales }: { open: boolean; o
   const counted = isMoney(cash) ? toNumber(cash) : null
   const variance = counted === null ? null : Math.round((counted - expected) * 100) / 100
 
-  const log = useAppMutation(recordActivity, {
-    success: (_entry, input) =>
-      input.action === 'CASH_REGISTER_OPEN'
-        ? { title: 'Shift opened', detail: `The register is open with ${formatMoney(Number(input.details?.openingCash ?? 0))} in the drawer.` }
-        : { title: 'Shift closed', detail: `Drawer counted at ${formatMoney(Number(input.details?.closingCash ?? 0))}. ${varianceText(Number(input.details?.variance ?? 0))}.` },
+  // The service records the shift and its Activity Log entry; when online the server works out the expected cash itself.
+  const openShift = useAppMutation(openRegisterShift, {
+    success: (shift) => ({ title: 'Shift opened', detail: `The register is open with ${formatMoney(shift.openingCash)} in the drawer.` }),
     errorTitle: 'Shift not saved',
+    onSuccess: () => setCash(''),
+  })
+  const closeShift = useAppMutation((input: { id: string; closingCash: number }) => closeRegisterShift(input.id, input.closingCash), {
+    success: (shift) => ({ title: 'Shift closed', detail: `Drawer counted at ${formatMoney(shift.closingCash ?? 0)}. ${varianceText(shift.variance ?? 0)}.` }),
+    errorTitle: 'Shift not saved',
+    onSuccess: () => setCash(''),
   })
 
   const check = () => (isMoney(cash) ? null : current ? 'Enter the cash you counted in the drawer, in figures.' : 'Enter the cash in the drawer at the start, in figures. Use 0 if it is empty.')
@@ -68,21 +59,12 @@ export function RegisterShifts({ open, onOpenChange, sales }: { open: boolean; o
     setError(problem)
     if (problem) { field.current?.focus(); return }
     const amount = toNumber(cash)
-    const now = new Date().toISOString()
-    if (!current) {
-      const shift: RegisterShift = { id: newId(), openedAt: now, openedBy: user.fullName, openingCash: amount }
-      setShifts((list) => [shift, ...list])
-      log.mutate({ action: 'CASH_REGISTER_OPEN', resourceType: 'Cash Register', resourceId: shift.id, summary: `Opened register shift at ${store.name} with ${formatMoney(amount)}`, details: { openingCash: amount, store: store.name } })
-    } else {
-      const diff = Math.round((amount - expected) * 100) / 100
-      setShifts((list) => list.map((s) => (s.id === current.id ? { ...s, closedAt: now, closedBy: user.fullName, closingCash: amount, expectedCash: expected, variance: diff } : s)))
-      log.mutate({ action: 'CASH_REGISTER_CLOSE', resourceType: 'Cash Register', resourceId: current.id, summary: `Closed register shift at ${store.name}: ${varianceText(diff)}`, details: { openingCash: current.openingCash, cashSales, expectedCash: expected, closingCash: amount, variance: diff } })
-    }
-    setCash('')
+    if (!current) openShift.mutate(amount)
+    else closeShift.mutate({ id: current.id, closingCash: amount })
   }
 
   return (
-    <SlideOver open={open} onOpenChange={onOpenChange} title="Register Shifts" description={`Track the cash drawer at ${store.name} from open to close.`} onSubmit={submit} submitLabel={current ? 'Close shift' : 'Open shift'} submitting={log.isPending}>
+    <SlideOver open={open} onOpenChange={onOpenChange} title="Register Shifts" description={`Track the cash drawer at ${store.name} from open to close.`} onSubmit={submit} submitLabel={current ? 'Close shift' : 'Open shift'} submitting={openShift.isPending || closeShift.isPending}>
       <div className="space-y-3 rounded-xl border border-card-border bg-card p-4">
         <div className="flex items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-[15px] font-semibold">{current ? <LockKeyholeOpen className="size-[18px]" /> : <LockKeyhole className="size-[18px]" />} {current ? 'Shift in progress' : 'Register closed'}</p>

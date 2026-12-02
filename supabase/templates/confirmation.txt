@@ -7,3 +7,6 @@ Type this code on the Isowo sign-up screen to finish creating your account:
 The code works for 60 minutes and can be used once. If it runs out, choose "Resend code" on the same screen.
 
 If you did not sign up for Isowo, ignore this email. No account is opened until the code is entered.
+
+-- 
+Isowo · {{ .SiteURL }}

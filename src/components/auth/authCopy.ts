@@ -3,7 +3,7 @@ export const AUTH_POINTS = ['Ring up a sale in a few taps', 'See stock, customer
 
 export const SIGNUP_PANEL = {
   heading: 'Your business, organised before lunch.',
-  // TODO(owner): trial length is a placeholder (14 days).
+  // The trial is 14 days (confirmed by the owner).
   lead: 'Start on the free plan and try every tool for 14 days. We never ask for a card.',
 }
 

@@ -10,3 +10,6 @@ Or open the reset page directly:
 The code and the link work for 60 minutes, once. Use one or the other.
 
 If you did not ask to reset your password, ignore this email. Your password stays as it is.
+
+-- 
+Isowo · {{ .SiteURL }}

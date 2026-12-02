@@ -10,3 +10,6 @@ Or log in by opening:
 The code and the link work for 60 minutes, once.
 
 If you did not try to log in, ignore this email. Nobody can get in without the code.
+
+-- 
+Isowo · {{ .SiteURL }}

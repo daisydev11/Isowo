@@ -41,7 +41,9 @@ export const EMPTY_VALUES: SignUpValues = {
   policies: { terms: false, privacy: false, dataUsage: false },
 }
 
-export function validateField(field: SignUpField, v: SignUpValues): string | undefined {
+/** `invited` is true for someone joining a business that added them: they are not asked about a business of their own. */
+export function validateField(field: SignUpField, v: SignUpValues, invited = false): string | undefined {
+  if (invited && (field === 'businessName' || field === 'setup')) return undefined
   switch (field) {
     case 'fullName':
       return v.fullName.trim().length < 2 ? 'Enter your full name' : undefined
@@ -66,10 +68,10 @@ export function validateField(field: SignUpField, v: SignUpValues): string | und
   }
 }
 
-export function validateAll(values: SignUpValues): SignUpErrors {
+export function validateAll(values: SignUpValues, invited = false): SignUpErrors {
   const errors: SignUpErrors = {}
   for (const field of FIELD_ORDER) {
-    const message = validateField(field, values)
+    const message = validateField(field, values, invited)
     if (message) errors[field] = message
   }
   return errors

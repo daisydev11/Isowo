@@ -144,11 +144,6 @@ export async function logout(): Promise<void> {
   return respond(undefined, 80)
 }
 
-/** Always resolves the same way, whether or not the account exists. */
-export async function requestPasswordReset(_identifier: LoginIdentifier): Promise<void> {
-  return respond(undefined, 600)
-}
-
 export async function switchStore(storeId: ID): Promise<SessionContext> {
   const session = getSession()
   const store = readDb().stores.find((s) => s.id === storeId && s.businessId === session?.businessId && !s.archived)

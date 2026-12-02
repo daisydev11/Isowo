@@ -31,8 +31,11 @@ import TaxesPage from '@/pages/app/TaxesPage'
 import ToolPage from '@/pages/app/ToolPage'
 import TransactionsPage from '@/pages/app/TransactionsPage'
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
+import JoinBusinessPage from '@/pages/auth/JoinBusinessPage'
 import LoginPage from '@/pages/auth/LoginPage'
+import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import SignUpPage from '@/pages/auth/SignUpPage'
+import VerifyEmailPage from '@/pages/auth/VerifyEmailPage'
 import LegalPage from '@/pages/legal/LegalPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import HomePage from '@/pages/website/HomePage'
@@ -46,6 +49,9 @@ const routes: RouteObject[] = [
   { path: '/auth/signup', element: <SignUpPage /> },
   { path: '/auth/login', element: <LoginPage /> },
   { path: '/auth/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/auth/verify', element: <VerifyEmailPage /> },
+  { path: '/auth/reset-password', element: <ResetPasswordPage /> },
+  { path: '/auth/join', element: <JoinBusinessPage /> },
   { path: '/legal/terms', element: <LegalPage document="terms" /> },
   { path: '/legal/privacy', element: <LegalPage document="privacy" /> },
   { path: '/legal/data-usage', element: <LegalPage document="data-usage" /> },

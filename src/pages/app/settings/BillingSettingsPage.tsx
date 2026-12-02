@@ -52,7 +52,7 @@ export default function BillingSettingsPage() {
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-background" role="progressbar" aria-label="Trial used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used)}>
                 <div className="h-full rounded-full bg-primary" style={{ width: `${used}%` }} />
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">{/* TODO(owner): confirm trial length and grace period. */}{TRIAL_DAYS}-day trial, then a {GRACE_DAYS}-day grace week. Both to be confirmed.</p>
+              <p className="mt-2 text-xs text-muted-foreground">{/* TODO(owner): decide what happens when the trial ends. The grace week is a placeholder. */}{TRIAL_DAYS}-day trial, then a {GRACE_DAYS}-day grace week. The grace week is to be confirmed.</p>
             </div>
             <SettingsSection title="Current plan" description="The plan your business moves to when the trial ends.">
               <div className="flex flex-wrap items-end justify-between gap-3">

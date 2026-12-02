@@ -45,9 +45,11 @@ file_size_limit = "10MiB"
 [auth]
 enabled = true
 # The address of the app. Emailed links are built from it.
-site_url = "http://localhost:5173"
-# Pages an emailed link may open. Add the production addresses in the dashboard.
+site_url = "https://isowo-theta.vercel.app"
+# Pages an emailed link may open: the live app, then the local development addresses.
 additional_redirect_urls = [
+  "https://isowo-theta.vercel.app/auth/login",
+  "https://isowo-theta.vercel.app/auth/reset-password",
   "http://localhost:5173/auth/login",
   "http://localhost:5173/auth/reset-password",
   "http://127.0.0.1:5173/auth/login",
@@ -71,7 +73,6 @@ token_verifications = 30
 
 [auth.email]
 enabled = true
-enable_signup = true
 # Required: staff join by confirming the email they were invited on.
 enable_confirmations = true
 double_confirm_changes = true
@@ -83,15 +84,19 @@ max_frequency = "60s"
 otp_length = 6
 otp_expiry = 3600
 
-# TODO(owner): choose the email provider, then uncomment and fill this in
-# (or set the same values in the dashboard under Authentication > Emails > SMTP Settings).
+# Auth emails (verification code, password reset) go out through Resend's SMTP service.
+# Uncomment for `supabase config push`, or enter the same values in the dashboard
+# under Authentication > Email > SMTP Settings. Leave commented for local work:
+# the local stack then delivers to the mail catcher instead.
 # [auth.email.smtp]
 # enabled = true
-# host = "smtp.example.com"
-# port = 587
-# user = "apikey"
-# pass = "env(SMTP_PASSWORD)"
-# admin_email = "no-reply@your-domain.example"
+# host = "smtp.resend.com"
+# port = 465
+# user = "resend"
+# pass = "env(RESEND_API_KEY)"
+# Until a domain is verified in Resend this must stay onboarding@resend.dev,
+# and Resend will deliver only to the Resend account owner's own address.
+# admin_email = "onboarding@resend.dev"
 # sender_name = "Isowo"
 
 [auth.email.template.confirmation]
@@ -120,7 +125,7 @@ content_path = "./supabase/templates/reauthentication.html"
 
 [auth.sms]
 # TODO(owner): phone (SMS) sign-in stays off until an SMS provider is chosen.
-enable_signup = false
+enabled = false
 enable_confirmations = false
 
 [edge_runtime]

@@ -1,13 +1,15 @@
 /**
  * The Supabase connection. The app runs in one of two modes:
- *   - both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY set: data lives in Supabase;
+ *   - VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (or VITE_SUPABASE_PUBLISHABLE_KEY) set: data lives in Supabase;
  *   - either one missing: data lives in this browser (demo and preview builds).
  * Nothing outside `src/services` and `src/lib` should import the client.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 const url = (import.meta.env.VITE_SUPABASE_URL ?? '').trim()
-const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim()
+// The public client key. Supabase now calls it the "publishable" key (sb_publishable_...);
+// older projects call it the "anon" key. Either name works here. Never the secret or service-role key.
+const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim()
 
 export const isSupabaseConfigured = url.length > 0 && anonKey.length > 0
 

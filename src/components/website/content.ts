@@ -94,7 +94,7 @@ export const PRICING = {
   custom: { title: 'Build your own', text: 'Only need one or two tools? Pick single modules and pay for just those. Rates to be confirmed.', cta: 'Build my plan' },
 }
 
-// TODO(owner): confirm trial length and grace period. Placeholder: 14 days plus 7.
+// The trial is 14 days (confirmed). TODO(owner): decide what happens when it ends; the 7-day grace period is a placeholder.
 export const TRIAL = {
   eyebrow: 'No surprises',
   title: 'Try it all. Lose nothing.',

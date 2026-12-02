@@ -6,7 +6,8 @@ import { LoginIdentifierStep } from '@/components/auth/LoginIdentifierStep'
 import { LoginPasswordStep } from '@/components/auth/LoginPasswordStep'
 import { useAuth } from '@/hooks/useAuth'
 import { paths } from '@/navigation/paths'
-import type { LoginIdentifier } from '@/services'
+import { rememberPendingEmail } from '@/components/auth/pendingEmail'
+import { ServiceError, type LoginIdentifier } from '@/services'
 import { notify } from '@/utils/toast'
 
 export default function LoginPage() {
@@ -27,6 +28,21 @@ export default function LoginPage() {
       await login(identifier, password)
       navigate(from && from.startsWith('/app') ? from : paths.dashboard, { replace: true })
       notify.success('Welcome back!', 'Login successful.')
+    } catch (error) {
+      if (error instanceof ServiceError && identifier.kind === 'email') {
+        // Signed up but never typed the code: back to the code screen, with a fresh code on its way.
+        if (error.code === 'email_not_confirmed') {
+          rememberPendingEmail(identifier.email)
+          navigate(paths.verifyEmail, { state: { email: identifier.email, fromLogin: true } })
+          return
+        }
+        // The password was right, but there is an invitation to answer or no business yet.
+        if (error.code === 'invite_pending' || error.code === 'no_business') {
+          navigate(paths.joinBusiness)
+          return
+        }
+      }
+      throw error
     } finally {
       setBusy(false)
     }
