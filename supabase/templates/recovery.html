@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>Reset your Isowo password</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap');
+    body { margin: 0; padding: 0; background-color: #F5F3FA; }
+    a { color: #6D28D9; }
+    @media (prefers-color-scheme: dark) {
+      body, .bg { background-color: #120D22 !important; }
+      .card { background-color: #1C1533 !important; border-color: #2E2550 !important; }
+      .text { color: #EDE9F7 !important; }
+      .muted { color: #A79FBF !important; }
+      .code { background-color: #2A1F4D !important; color: #FFFFFF !important; border-color: #4C3A8C !important; }
+      .rule { border-color: #2E2550 !important; }
+      a { color: #B79CFF !important; }
+    }
+    @media only screen and (max-width: 620px) {
+      .wrap { width: 100% !important; }
+      .pad { padding-left: 20px !important; padding-right: 20px !important; }
+      .code { font-size: 30px !important; letter-spacing: 6px !important; }
+    }
+  </style>
+</head>
+<body class="bg" style="margin:0;padding:0;background-color:#F5F3FA;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{{ .Token }} is your Isowo password reset code.</div>
+  <table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F3FA;">
+    <tr>
+      <td align="center" style="padding:32px 12px;">
+        <table role="presentation" class="wrap" width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px;max-width:560px;">
+          <tr>
+            <td style="padding:0 4px 20px 4px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="32" height="32" align="center" valign="middle" bgcolor="#6D28D9" style="width:32px;height:32px;background-color:#6D28D9;border-radius:9px;font-family:'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:17px;font-weight:700;color:#FFFFFF;">I</td>
+                  <td class="text" style="padding-left:10px;font-family:'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:21px;font-weight:700;letter-spacing:-0.5px;color:#17112B;">Isowo</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="card pad" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #E6E1F2;border-radius:14px;padding:32px 36px;">
+              <h1 class="text" style="margin:0 0 12px 0;font-family:'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-0.5px;color:#17112B;">Reset your password</h1>
+              <p class="text" style="margin:0px 0 16px 0;font-family:'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;line-height:24px;color:#2B2540;">Type this code on the Isowo reset screen, then choose a new password.</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="code" align="center" bgcolor="#F3EEFE" style="background-color:#F3EEFE;border:1px solid #D9CCFA;border-radius:12px;padding:18px 12px;font-family:'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;font-size:36px;line-height:44px;font-weight:700;letter-spacing:10px;color:#4C1D95;">{{ .Token }}</td>
+                </tr>
+              </table>
+              <p class="text" style="margin:20px 0 16px 0;font-family:'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;line-height:24px;color:#2B2540;">Or open the reset page directly:</p>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;">
+                <tr>
+                  <td align="center" bgcolor="#6D28D9" style="background-color:#6D28D9;border-radius:10px;">
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 26px;font-family:'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:10px;">Choose a new password</a>
+                  </td>
+                </tr>
+              </table>
+              <p class="muted" style="margin:0px 0 16px 0;font-family:'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:24px;color:#6B6480;">The code and the button work for 60 minutes, once. Use one or the other.</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="rule" style="border-top:1px solid #E6E1F2;font-size:0;line-height:0;padding-top:20px;">&nbsp;</td></tr></table>
+              <p class="muted" style="margin:0px 0 16px 0;font-family:'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:24px;color:#6B6480;">If you did not ask to reset your password, ignore this email. Your password stays as it is.</p>
+            </td>
+          </tr>
+          <tr>
+            <td class="muted pad" style="padding:20px 8px 0 8px;font-family:'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;color:#6B6480;">
+              You are receiving this because someone used this email address at Isowo. We will never ask for your password by email.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

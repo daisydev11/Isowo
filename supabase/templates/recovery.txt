@@ -1,0 +1,12 @@
+Reset your password
+
+Type this code on the Isowo reset screen, then choose a new password:
+
+    {{ .Token }}
+
+Or open the reset page directly:
+{{ .ConfirmationURL }}
+
+The code and the link work for 60 minutes, once. Use one or the other.
+
+If you did not ask to reset your password, ignore this email. Your password stays as it is.

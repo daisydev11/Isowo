@@ -4,7 +4,7 @@ import { digestPassword, newSalt } from '@/utils/hash'
 import { newId } from '@/utils/id'
 import { appendActivity } from './activity.service'
 import { nowIso, readDb, respond, ServiceError, writeDb, type Database } from './db'
-import { DEFAULT_EXPENSE_CATEGORIES, defaultSettings, TRIAL_DAYS } from './defaults'
+import { DEFAULT_EXPENSE_CATEGORIES, defaultSettings, TRIAL_DAYS } from '../defaults'
 import { clearSession, getSession, setSession } from './session'
 
 export interface SignUpInput {

@@ -2,7 +2,7 @@ import type { CapitalAsset, ID, Settings, StoreSettings } from '@/types'
 import { newId } from '@/utils/id'
 import { appendActivity } from './activity.service'
 import { nowIso, respond, ServiceError, writeDb, type Database } from './db'
-import { defaultSettings, defaultStoreSettings } from './defaults'
+import { defaultSettings, defaultStoreSettings } from '../defaults'
 import { requireSession } from './session'
 
 /** Returns the settings record, creating defaults if an older record is missing. */

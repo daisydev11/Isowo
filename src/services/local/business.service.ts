@@ -2,7 +2,7 @@ import type { Business, ID, Store } from '@/types'
 import { newId } from '@/utils/id'
 import { appendActivity } from './activity.service'
 import { nowIso, readDb, respond, ServiceError, writeDb } from './db'
-import { defaultStoreSettings } from './defaults'
+import { defaultStoreSettings } from '../defaults'
 import { requireSession } from './session'
 
 export type BusinessPatch = Partial<Pick<Business, 'name' | 'email' | 'phone' | 'address' | 'logoUrl' | 'setup' | 'focus' | 'plan' | 'businessType' | 'operatingHours' | 'showAllTools'>>

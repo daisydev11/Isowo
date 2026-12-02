@@ -1,0 +1,9 @@
+Confirm it is you
+
+You are about to change something sensitive on your Isowo account. Type this code in Isowo to continue:
+
+    {{ .Token }}
+
+The code works for 60 minutes, once.
+
+If this was not you, change your password in Settings straight away.

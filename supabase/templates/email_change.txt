@@ -1,0 +1,12 @@
+Confirm your new email address
+
+You asked to change your Isowo login email from {{ .Email }} to {{ .NewEmail }}. Type this code in Isowo to confirm the change:
+
+    {{ .Token }}
+
+Or confirm by opening:
+{{ .ConfirmationURL }}
+
+The code and the link work for 60 minutes, once.
+
+If you did not ask for this change, ignore this email and change your password in Settings. Your login email stays as it is.

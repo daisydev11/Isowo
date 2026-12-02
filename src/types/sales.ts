@@ -123,3 +123,29 @@ export interface Promotion {
   createdAt: ISODate
   updatedAt: ISODate
 }
+
+/** A cart parked for later (New Sale → Drafts). */
+export interface SaleDraft {
+  id: ID
+  name: string
+  lines: { productId: ID; variantId?: ID; quantity: number }[]
+  discount: Discount | null
+  /** Total when the draft was saved, for the list only. */
+  total: number
+  savedAt: ISODate
+}
+
+export type SaleDraftInput = Omit<SaleDraft, 'id' | 'savedAt'>
+
+/** One cash-drawer shift, from opening float to closing count. */
+export interface RegisterShift {
+  id: ID
+  openedAt: ISODate
+  openedBy: string
+  openingCash: number
+  closedAt?: ISODate
+  closedBy?: string
+  closingCash?: number
+  expectedCash?: number
+  variance?: number
+}

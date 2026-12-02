@@ -130,6 +130,16 @@ do $$ begin perform t.login('um'); perform public.accept_staff_invite(t.id('A'))
 do $$ begin perform t.login('uc'); perform public.accept_staff_invite(t.id('A')); end $$;
 do $$ begin perform t.login('us'); perform public.accept_staff_invite(t.id('A')); end $$;
 
+-- One row each in the tables added by 0014, so the tenant-isolation sweep has something to protect.
+do $$
+begin
+  perform t.login('uc');
+  insert into public.notification_preferences (business_id, staff_activity) values (t.id('A'), true);
+  perform t.root();
+  insert into public.email_log (business_id, requested_by, kind, recipient, dedupe_key, status, sent_at)
+  values (t.id('A'), t.id('ua'), 'welcome', 'ada@alpha.test', 'fixture:welcome', 'sent', now());
+end $$;
+
 -- Beta gets a few rows of its own, so "can B see only B" is not an empty check.
 do $$
 declare v uuid;
