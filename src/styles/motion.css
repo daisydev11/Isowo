@@ -1,0 +1,79 @@
+/* Motion, timed to the reference. Everything here collapses under reduced motion. */
+
+@keyframes sm-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.page-in { animation: sm-page-in 220ms ease-out both; }
+.page-out { opacity: 0; transition: opacity 90ms linear; }
+
+@keyframes sm-ripple {
+  from { transform: scale(0); opacity: 0.35; }
+  to { transform: scale(1); opacity: 0; }
+}
+.ripple-host { position: relative; overflow: hidden; }
+.ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background: currentColor;
+  pointer-events: none;
+  animation: sm-ripple 450ms ease-out forwards;
+}
+
+@keyframes sm-slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes sm-slide-out { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(24px); } }
+@keyframes sm-slide-in-left { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes sm-slide-out-left { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-24px); } }
+@keyframes sm-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sm-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sm-pop-in { from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+.sheet-right[data-state='open'] { animation: sm-slide-in 220ms ease-out; }
+.sheet-right[data-state='closed'] { animation: sm-slide-out 160ms ease-in; }
+.sheet-left[data-state='open'] { animation: sm-slide-in-left 220ms ease-out; }
+.sheet-left[data-state='closed'] { animation: sm-slide-out-left 160ms ease-in; }
+.overlay-fade[data-state='open'] { animation: sm-fade-in 200ms ease-out; }
+.overlay-fade[data-state='closed'] { animation: sm-fade-out 160ms ease-in; }
+.dialog-pop[data-state='open'] { animation: sm-pop-in 180ms ease-out; }
+.dialog-pop[data-state='closed'] { animation: sm-fade-out 120ms ease-in; }
+.menu-pop[data-state='open'] { animation: sm-fade-in 120ms ease-out; }
+
+@keyframes sm-skeleton { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.skeleton { animation: sm-skeleton 2s ease-in-out infinite; }
+
+@keyframes sm-spin { to { transform: rotate(360deg); } }
+.spinner { animation: sm-spin 1s linear infinite; }
+
+/* Added to <html> for 300ms while the theme changes. */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, fill 300ms ease, stroke 300ms ease !important;
+}
+
+/* Website hero phone. */
+@keyframes sm-phone-fade { from { opacity: 0; } to { opacity: 1; } }
+.phone-fade { animation: sm-phone-fade 600ms ease both; }
+@keyframes sm-chip-a {
+  0% { opacity: 0; transform: translate(-10px, 8px); }
+  12%, 82% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 0; transform: translate(-6px, -8px); }
+}
+@keyframes sm-chip-b {
+  0%, 10% { opacity: 0; transform: translate(10px, 8px); }
+  24%, 86% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 0; transform: translate(6px, -8px); }
+}
+.chip-a { animation: sm-chip-a 4s ease-in-out both; }
+.chip-b { animation: sm-chip-b 4s ease-in-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ripple { display: none; }
+}
